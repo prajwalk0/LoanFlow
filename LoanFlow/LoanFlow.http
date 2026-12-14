@@ -1,0 +1,8 @@
+@LoanFlow_HostAddress = http://localhost:7777
+
+GET {{LoanFlow_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+GET {{LoanFlow_HostAddress}}/Controller
+Accept: application/json

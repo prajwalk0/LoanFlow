@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="LoanFlow.Application/LoanFlow.Application.csproj" />
+  <Project Path="LoanFlow.Domain/LoanFlow.Domain.csproj" />
+  <Project Path="LoanFlow.Infrastructure/LoanFlow.Infrastructure.csproj" />
+  <Project Path="LoanFlow/LoanFlow.csproj" />
+</Solution>
