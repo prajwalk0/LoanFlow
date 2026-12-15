@@ -1,4 +1,5 @@
-﻿using LoanFlow.Models;
+﻿using LoanFlow.DTOs;
+using LoanFlow.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LoanFlow.Controllers
@@ -44,15 +45,22 @@ namespace LoanFlow.Controllers
         }
 
         [HttpPost]
-        public ActionResult<LoanApplication> AddNewLoan(LoanApplication newLoanApplication)
+        public ActionResult<LoanApplication> AddNewLoan(CreateLoanApplicationRequest request)
         {
-            if (newLoanApplication == null)
+            if (request == null)
                 return BadRequest();
 
-            loanApplications.Add(newLoanApplication);
+            var newId = loanApplications.Select(loan => loan.Id).DefaultIfEmpty(0).Max() + 1;  
+            var newLoan = new LoanApplication
+            {
+                Id = newId,
+                Amount = request.Amount,
+                //Status = request.Status
+            };
+            loanApplications.Add(newLoan);
             return CreatedAtAction(nameof(GetLoanApplicationById),
-                new { id = newLoanApplication.Id },
-                newLoanApplication);
+                new { id = newLoan.Id },
+                newLoan);
         }
 
         [HttpPut("{id}")]
