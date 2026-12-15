@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace LoanFlow.Controllers
 {
     [ApiController]
-    [Route("Controller")]
+    [Route("api/loanApplications")]
     public class LoanFlowController : ControllerBase
     {
         private static readonly List<LoanApplication> loanApplications = new List<LoanApplication>
@@ -31,6 +31,52 @@ namespace LoanFlow.Controllers
         {
             return Ok(loanApplications);
         }
-        
+
+        [HttpGet("{id}")]
+        public ActionResult <LoanApplication> GetLoanApplicationById(int id)
+        {
+            var loanApplication = loanApplications.FirstOrDefault(x => x.Id == id);
+            if (loanApplication == null)
+                return NotFound();
+
+
+            return Ok(loanApplication);
+        }
+
+        [HttpPost]
+        public ActionResult<LoanApplication> AddNewLoan(LoanApplication newLoanApplication)
+        {
+            if (newLoanApplication == null)
+                return BadRequest();
+
+            loanApplications.Add(newLoanApplication);
+            return CreatedAtAction(nameof(GetLoanApplicationById),
+                new { id = newLoanApplication.Id },
+                newLoanApplication);
+        }
+
+        [HttpPut("{id}")]
+        public IActionResult UpdateLoanApplication(int id, LoanApplication updateLoanApplication)
+        {
+            var loanApplication = loanApplications.FirstOrDefault(x => x.Id == id);
+            if (loanApplication == null)
+                return NotFound();
+
+            loanApplication.Amount = updateLoanApplication.Amount;
+            loanApplication.Status = updateLoanApplication.Status;
+
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public IActionResult RemoveLoanApplication(int id)
+        {
+            var loanApplication = loanApplications.FirstOrDefault(x => x.Id == id);
+            if (loanApplication == null)
+                return NotFound();
+
+            loanApplications.Remove(loanApplication);
+            return NoContent();
+        }
     }
 }
