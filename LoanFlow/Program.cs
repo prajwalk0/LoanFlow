@@ -1,8 +1,18 @@
+using LoanFlow.Data;
+using Microsoft.EntityFrameworkCore;
+
+
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("loanflow")
+    ?? throw new InvalidOperationException("The LoanFlow connection string is missing.");
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+
+builder.Services.AddDbContext<LoanFlowDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.NumberHandling =
@@ -17,7 +27,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json","LoanFlow API"));
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "LoanFlow API"));
 }
 
 

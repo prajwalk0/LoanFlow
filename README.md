@@ -3,25 +3,50 @@
 LoanFlow is a controller-based ASP.NET Core Web API for managing loan
 applications. I'm building it as a backend engineering portfolio project.
 
-## What works today
+The API uses .NET 10, Entity Framework Core, and PostgreSQL through Npgsql.
+Loan applications are stored in PostgreSQL and survive API restarts. Swagger UI
+lets you browse and test the endpoints.
+
+## API endpoints
 
 | Request | What it does |
 | --- | --- |
 | `GET /api/loanApplications` | Lists loan applications. |
-| `GET /api/loanApplications/{id}` | Returns one loan application. |
-| `POST /api/loanApplications` | Creates a loan application. |
-| `PUT /api/loanApplications/{id}` | Updates an existing loan application. |
-| `DELETE /api/loanApplications/{id}` | Deletes a loan application. |
+| `GET /api/loanApplications/{id}` | Returns one loan application or `404 Not Found`. |
+| `POST /api/loanApplications` | Creates a loan and returns `201 Created` with its URL in the `Location` header. |
+| `PUT /api/loanApplications/{id}` | Updates an existing loan's amount and status. |
+| `DELETE /api/loanApplications/{id}` | Deletes an existing loan. |
 
-The API starts with three sample loans. Data is stored in memory and resets
-when the app restarts. Swagger UI lets you browse and test the endpoints.
+POST accepts a request body with the loan amount. PostgreSQL generates the ID
+and the application sets the initial status.
+
+```json
+{ "amount": 12345 }
+```
 
 ## Run locally
 
-Open `LoanFlow.slnx` in Visual Studio, select the **WSL** launch profile, and
-press **F5**. Open [Swagger UI](http://localhost:7777/swagger) to test the API.
+1. Install the .NET 10 SDK and create a PostgreSQL database called `loanflow`.
+   The database must be reachable from wherever the API runs.
+2. From the solution root, change into the `LoanFlow` API project folder.
+   In that environment, set `ConnectionStrings:LoanFlow` using .NET user secrets.
+   Use the host, port, database name, username, and password for your PostgreSQL
+   instance. If PostgreSQL runs on Windows and the API runs in WSL, use a host
+   address reachable from WSL. Store credentials outside the repository.
+3. Install the EF Core CLI if it isn't installed, then apply the migration:
 
-## Next milestone
+   ```bash
+   dotnet tool install --global dotnet-ef --version 10.0.15
+   dotnet ef database update -- --environment Development
+   ```
 
-Add a request DTO for creating a loan. Callers will send the amount, and the
-API will assign the ID and initial status.
+   The initial migration creates the `LoanApplications` table.
+4. Open `LoanFlow.slnx` in Visual Studio, select the **WSL** launch profile, and
+   press **F5**. Open [Swagger UI](http://localhost:7777/swagger) to test the API.
+
+To check persistence, create a loan in Swagger, note the ID, and restart the
+API. Fetch the same ID and confirm the loan is still there.
+
+## License
+
+[MIT](LICENSE)

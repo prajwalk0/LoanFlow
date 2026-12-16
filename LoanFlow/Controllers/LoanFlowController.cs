@@ -1,6 +1,8 @@
-﻿using LoanFlow.DTOs;
+﻿using LoanFlow.Data;
+using LoanFlow.DTOs;
 using LoanFlow.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace LoanFlow.Controllers
 {
@@ -8,6 +10,11 @@ namespace LoanFlow.Controllers
     [Route("api/loanApplications")]
     public class LoanFlowController : ControllerBase
     {
+        private readonly LoanFlowDbContext _context;
+        public LoanFlowController(LoanFlowDbContext context)
+        {
+            _context = context;
+        }
         private static readonly List<LoanApplication> loanApplications = new List<LoanApplication>
         {
             new LoanApplication
@@ -28,15 +35,18 @@ namespace LoanFlow.Controllers
         };
 
         [HttpGet]
-        public ActionResult<List<LoanApplication>> GetAll()
+        public async Task<ActionResult<List<LoanApplication>>> GetAll()
         {
+            var loanApplications = await _context.LoanApplications.AsNoTracking().ToListAsync();
             return Ok(loanApplications);
         }
 
         [HttpGet("{id}")]
-        public ActionResult <LoanApplication> GetLoanApplicationById(int id)
+        public async Task<ActionResult <LoanApplication>> GetLoanApplicationById(int id)
         {
-            var loanApplication = loanApplications.FirstOrDefault(x => x.Id == id);
+            var loanApplication = await _context.LoanApplications
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == id);
             if (loanApplication == null)
                 return NotFound();
 
@@ -45,45 +55,49 @@ namespace LoanFlow.Controllers
         }
 
         [HttpPost]
-        public ActionResult<LoanApplication> AddNewLoan(CreateLoanApplicationRequest request)
+        public async Task<ActionResult<LoanApplication>> AddNewLoan(CreateLoanApplicationRequest request)
         {
             if (request == null)
                 return BadRequest();
 
-            var newId = loanApplications.Select(loan => loan.Id).DefaultIfEmpty(0).Max() + 1;  
+            //var newId = loanApplications.Select(loan => loan.Id).DefaultIfEmpty(0).Max() + 1;  
             var newLoan = new LoanApplication
             {
-                Id = newId,
                 Amount = request.Amount,
                 //Status = request.Status
             };
-            loanApplications.Add(newLoan);
+            _context.LoanApplications.Add(newLoan);
+            await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetLoanApplicationById),
                 new { id = newLoan.Id },
                 newLoan);
         }
 
         [HttpPut("{id}")]
-        public IActionResult UpdateLoanApplication(int id, LoanApplication updateLoanApplication)
+        public async Task<IActionResult> UpdateLoanApplication(int id, LoanApplication updateLoanApplication)
         {
-            var loanApplication = loanApplications.FirstOrDefault(x => x.Id == id);
+            var loanApplication = await _context.LoanApplications.FindAsync(id);
             if (loanApplication == null)
                 return NotFound();
 
             loanApplication.Amount = updateLoanApplication.Amount;
             loanApplication.Status = updateLoanApplication.Status;
 
+            await _context.SaveChangesAsync();
+
             return NoContent();
         }
 
         [HttpDelete("{id}")]
-        public IActionResult RemoveLoanApplication(int id)
+        public async Task<IActionResult> RemoveLoanApplication(int id)
         {
-            var loanApplication = loanApplications.FirstOrDefault(x => x.Id == id);
+            var loanApplication = await _context.LoanApplications.FindAsync(id);
             if (loanApplication == null)
                 return NotFound();
 
-            loanApplications.Remove(loanApplication);
+            _context.LoanApplications.Remove(loanApplication);
+            await _context.SaveChangesAsync();
+
             return NoContent();
         }
     }
