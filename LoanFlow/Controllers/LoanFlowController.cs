@@ -15,24 +15,24 @@ namespace LoanFlow.Controllers
         {
             _context = context;
         }
-        private static readonly List<LoanApplication> loanApplications = new List<LoanApplication>
-        {
-            new LoanApplication
-            {
-                Id = 1,
-                Amount = 5000m
-            },
-            new LoanApplication
-            {
-                Id=2,
-                Amount = 10000m
-            },
-            new LoanApplication
-            {
-                Id = 3,
-                Amount=25000m
-            }
-        };
+        //private static readonly List<LoanApplication> loanApplications = new List<LoanApplication>
+        //{
+        //    new LoanApplication
+        //    {
+        //        Id = 1,
+        //        Amount = 5000m
+        //    },
+        //    new LoanApplication
+        //    {
+        //        Id=2,
+        //        Amount = 10000m
+        //    },
+        //    new LoanApplication
+        //    {
+        //        Id = 3,
+        //        Amount=25000m
+        //    }
+        //};
 
         [HttpGet]
         public async Task<ActionResult<List<LoanApplication>>> GetAll()
@@ -61,16 +61,32 @@ namespace LoanFlow.Controllers
                 return BadRequest();
 
             //var newId = loanApplications.Select(loan => loan.Id).DefaultIfEmpty(0).Max() + 1;  
+            if (request.Amount <= 0)
+                return BadRequest("Loan must be greater than zero");
             var newLoan = new LoanApplication
             {
                 Amount = request.Amount,
-                //Status = request.Status
+                Status = request.Status
             };
             _context.LoanApplications.Add(newLoan);
             await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetLoanApplicationById),
                 new { id = newLoan.Id },
                 newLoan);
+        }
+
+        [HttpPost("{id}/submit")]
+        public async Task<IActionResult> SubmitLoanApplication (int id)
+        {
+            var loanApplication = await _context.LoanApplications.FindAsync(id);
+            if (loanApplication == null)
+                return NotFound();
+            if (loanApplication.Status != "Draft")
+                return Conflict("Only loan drafts can be submitted");
+
+            loanApplication.Status = "Submitted";
+            await _context.SaveChangesAsync();
+            return NoContent();
         }
 
         [HttpPut("{id}")]

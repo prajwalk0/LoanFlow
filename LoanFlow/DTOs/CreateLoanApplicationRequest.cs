@@ -4,6 +4,6 @@
     {
         public int Id { get; set; }
         public Decimal Amount { get; set; }
-        //public string Status { get; set; } = "Default";
+        public string Status { get; set; } = "Draft";
     }
 }
