@@ -21,7 +21,7 @@ POST accepts a request body with the loan amount. PostgreSQL generates the ID
 and the application sets the initial status.
 
 ```json
-{ "amount": 12345 }
+{ "amount": 26000 }
 ```
 
 ## Run locally
