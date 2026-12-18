@@ -14,11 +14,14 @@ lets you browse and test the endpoints.
 | `GET /api/loanApplications` | Lists loan applications. |
 | `GET /api/loanApplications/{id}` | Returns one loan application or `404 Not Found`. |
 | `POST /api/loanApplications` | Creates a loan and returns `201 Created` with its URL in the `Location` header. |
+| `POST /api/loanApplications/{id}/submit` | Moves a draft loan to Submitted and returns `204 No Content`. Returns `404 Not Found` for an unknown ID or `409 Conflict` if the loan is not a draft. |
 | `PUT /api/loanApplications/{id}` | Updates an existing loan's amount and status. |
 | `DELETE /api/loanApplications/{id}` | Deletes an existing loan. |
 
-POST accepts a request body with the loan amount. PostgreSQL generates the ID
-and the application sets the initial status.
+To create a loan, send a positive amount. The API returns `400 Bad Request`
+for zero or negative amounts. PostgreSQL generates the ID. The status defaults
+to `Draft` when omitted from the request. The create and update endpoints
+currently accept a status in the request body.
 
 ```json
 { "amount": 26000 }
