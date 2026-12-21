@@ -37,7 +37,10 @@ namespace LoanFlow.Controllers
         [HttpGet]
         public async Task<ActionResult<List<LoanApplication>>> GetAll()
         {
-            var loanApplications = await _context.LoanApplications.AsNoTracking().ToListAsync();
+            var loanApplications = await _context.LoanApplications
+                .AsNoTracking()
+                .OrderBy(loan => loan.Id)     // this ensures the list in asceding ID order
+                .ToListAsync();
             return Ok(loanApplications);
         }
 
@@ -66,7 +69,8 @@ namespace LoanFlow.Controllers
             var newLoan = new LoanApplication
             {
                 Amount = request.Amount,
-                Status = request.Status
+                //Status = request.Status
+                Status = "Draft"
             };
             _context.LoanApplications.Add(newLoan);
             await _context.SaveChangesAsync();
@@ -90,15 +94,20 @@ namespace LoanFlow.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateLoanApplication(int id, LoanApplication updateLoanApplication)
+        public async Task<IActionResult> UpdateLoanApplication(int id, UpdateLoanApplicationRequest updateLoanApplicationRequest)
         {
-            var loanApplication = await _context.LoanApplications.FindAsync(id);
-            if (loanApplication == null)
+            if (updateLoanApplicationRequest == null)
+                return BadRequest();
+
+            if (updateLoanApplicationRequest.Amount <= 0)
+                return BadRequest("Amount must be greater than zero");
+
+            var loan = await _context.LoanApplications.FindAsync(id);
+            if (loan == null)
                 return NotFound();
-
-            loanApplication.Amount = updateLoanApplication.Amount;
-            loanApplication.Status = updateLoanApplication.Status;
-
+            if (loan.Status != "Draft")
+                return Conflict("Only draft loans can be edited!");
+            loan.Amount = updateLoanApplicationRequest.Amount;
             await _context.SaveChangesAsync();
 
             return NoContent();
