@@ -11,17 +11,18 @@ lets you browse and test the endpoints.
 
 | Request | What it does |
 | --- | --- |
-| `GET /api/loanApplications` | Lists loan applications. |
+| `GET /api/loanApplications` | Lists loan applications in ascending ID order. |
 | `GET /api/loanApplications/{id}` | Returns one loan application or `404 Not Found`. |
 | `POST /api/loanApplications` | Creates a loan and returns `201 Created` with its URL in the `Location` header. |
 | `POST /api/loanApplications/{id}/submit` | Moves a draft loan to Submitted and returns `204 No Content`. Returns `404 Not Found` for an unknown ID or `409 Conflict` if the loan is not a draft. |
-| `PUT /api/loanApplications/{id}` | Updates an existing loan's amount and status. |
+| `PUT /api/loanApplications/{id}` | Updates the amount of a draft loan. Returns `204 No Content` on success or `409 Conflict` if the loan is no longer a draft. |
 | `DELETE /api/loanApplications/{id}` | Deletes an existing loan. |
 
-To create a loan, send a positive amount. The API returns `400 Bad Request`
-for zero or negative amounts. PostgreSQL generates the ID. The status defaults
-to `Draft` when omitted from the request. The create and update endpoints
-currently accept a status in the request body.
+Send a positive amount when creating or editing a loan. The API returns
+`400 Bad Request` for zero or negative amounts. PostgreSQL generates the ID,
+and every new loan starts as `Draft`. Submit the draft through `/submit` to
+change its status to `Submitted`. After submission, PUT returns `409 Conflict`.
+The create and update actions ignore any status sent in the request body.
 
 ```json
 { "amount": 26000 }

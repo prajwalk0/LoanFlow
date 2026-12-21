@@ -106,6 +106,7 @@ namespace LoanFlow.Controllers
             var loan = await _context.LoanApplications.FindAsync(id);
             if (loan == null)
                 return NotFound();
+            //if (loan.Status != "Draft")
             if (!loan.IsDraft())
                 return Conflict("Only draft loans can be edited!");
             loan.Amount = updateLoanApplicationRequest.Amount;
