@@ -38,7 +38,7 @@ namespace LoanFlow.Controllers
         public async Task<ActionResult<List<LoanApplication>>> GetAll()
         {
             var loanApplications = await _context.LoanApplications
-                .AsNoTracking()
+                .AsNoTracking()      // Read the loans without tracking the loaded objects.
                 .OrderBy(loan => loan.Id)     // this ensures the list in asceding ID order
                 .ToListAsync();
             return Ok(loanApplications);
@@ -85,10 +85,11 @@ namespace LoanFlow.Controllers
             var loanApplication = await _context.LoanApplications.FindAsync(id);
             if (loanApplication == null)
                 return NotFound();
-            if (loanApplication.Status != "Draft")
+            //if (loanApplication.Status != "Draft")
+            if (!loanApplication.TrySubmit())
                 return Conflict("Only loan drafts can be submitted");
 
-            loanApplication.Status = "Submitted";
+            //loanApplication.Status = "Submitted";
             await _context.SaveChangesAsync();
             return NoContent();
         }
@@ -105,7 +106,7 @@ namespace LoanFlow.Controllers
             var loan = await _context.LoanApplications.FindAsync(id);
             if (loan == null)
                 return NotFound();
-            if (loan.Status != "Draft")
+            if (!loan.IsDraft())
                 return Conflict("Only draft loans can be edited!");
             loan.Amount = updateLoanApplicationRequest.Amount;
             await _context.SaveChangesAsync();
