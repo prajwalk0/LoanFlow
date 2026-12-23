@@ -16,12 +16,12 @@ lets you browse and test the endpoints.
 | `POST /api/loanApplications` | Creates a loan and returns `201 Created` with its URL in the `Location` header. |
 | `POST /api/loanApplications/{id}/submit` | Moves a draft loan to Submitted and returns `204 No Content`. Returns `404 Not Found` for an unknown ID or `409 Conflict` if the loan is not a draft. |
 | `PUT /api/loanApplications/{id}` | Updates the amount of a draft loan. Returns `204 No Content` on success or `409 Conflict` if the loan is no longer a draft. |
-| `DELETE /api/loanApplications/{id}` | Deletes an existing loan. |
+| `DELETE /api/loanApplications/{id}` | Deletes a draft loan and returns `204 No Content`. Returns `404 Not Found` for an unknown ID or `409 Conflict` if the loan is not a draft. |
 
 Send a positive amount when creating or editing a loan. The API returns
 `400 Bad Request` for zero or negative amounts. PostgreSQL generates the ID,
 and every new loan starts as `Draft`. Submit the draft through `/submit` to
-change its status to `Submitted`. After submission, PUT returns `409 Conflict`.
+change its status to `Submitted`. After submission, PUT and DELETE return `409 Conflict`.
 The create and update actions ignore any status sent in the request body.
 
 ```json
