@@ -70,7 +70,7 @@ namespace LoanFlow.Controllers
             {
                 Amount = request.Amount,
                 //Status = request.Status
-                Status = "Draft"
+                //Status = "Draft" --> as we've set the status private 
             };
             _context.LoanApplications.Add(newLoan);
             await _context.SaveChangesAsync();
@@ -122,6 +122,8 @@ namespace LoanFlow.Controllers
             if (loanApplication == null)
                 return NotFound();
 
+            if (!loanApplication.IsDraft())
+                return Conflict("Only draft loan can be deleted");
             _context.LoanApplications.Remove(loanApplication);
             await _context.SaveChangesAsync();
 
