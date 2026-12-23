@@ -3,6 +3,6 @@
     public class UpdateLoanApplicationRequest
     {
         public decimal Amount { get; set; }
-        public string Status { get; set; } = "Draft";
+        //public string Status { get; set; } = "Draft";
     }
 }
